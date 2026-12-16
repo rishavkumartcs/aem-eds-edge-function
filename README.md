@@ -148,6 +148,45 @@ aio aem edge-functions serve
 
 You can learn more about what is supported by Local runtime on [Fastly documentation](https://www.fastly.com/documentation/reference/cli/compute/serve/).
 
+### Form API
+
+The same-origin `POST /api/form` accepts JSON such as `{"data":{"name":"Example"}}`.
+It saves the submission in `kv_default` and forwards `data` as JSON to one configured
+HTTPS endpoint. If an `endpoint` field is supplied, it must match that URL. Browser
+origins are restricted by the allowlist in `src/server.js`; update it for your site.
+
+Before deploying, add the following under `data` in `config/edgeFunctions.yaml`:
+
+```yaml
+configs:
+  - key: FORM_ENDPOINT
+    value: "https://your-form-service.example/submit"
+secrets:
+  - key: FORM_READ_TOKEN
+    value: ${{ FORM_READ_TOKEN_SECRET }}
+```
+
+Replace the example endpoint with your trusted destination. Set `FORM_READ_TOKEN_SECRET`
+as a secret environment variable in Cloud Manager; do not commit its value. Run the
+configuration pipeline to provision the configured KV store and secret before deploying.
+Stores are not available in sandbox programs.
+
+`GET /api/submissions` requires `Authorization: Bearer <FORM_READ_TOKEN>`. Results
+contain `count`, `submissions`, and a `cursor`; pass a non-null cursor as the `cursor`
+query parameter to retrieve the next page. Counts are per page (up to 100). KV updates
+may take time to appear across locations. Protect the token and restrict access to
+submission data. Do not place it in browser-side code.
+
+The submission is saved **before** forwarding. A `502` means forwarding failed or the
+destination did not return JSON, but the submission remains saved; retrying may create
+a duplicate. The destination must return a successful JSON response.
+
+For local development, `FORM_ENDPOINT` in `fastly.toml` points to the public
+JSONPlaceholder test service; use dummy data only, and replace it for your own service.
+Add a local-only `FORM_READ_TOKEN` entry in `secret_default` to test retrieval.
+Do not commit real tokens. The local KV store is for testing and does not provide
+production persistence.
+
 ## Test
 
 The following command will execute tests using `mocha`.

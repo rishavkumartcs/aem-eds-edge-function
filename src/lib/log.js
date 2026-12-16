@@ -33,7 +33,9 @@ const log = (req, resp) => {
   };
 
   if (logLevel === 'debug') {
-    record.requestHeaders = req.headers;
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.delete('authorization');
+    record.requestHeaders = requestHeaders;
     record.responseHeaders = resp.headers;
   }
 

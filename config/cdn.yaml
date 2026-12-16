@@ -25,3 +25,13 @@ data:
         action:
           type: selectAemOrigin
           originName: edgefunction-my-edge-function
+      - name: route-form-to-edge-function
+        when: { reqProperty: path, equals: "/api/form" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-my-edge-function
+      - name: route-submissions-to-edge-function
+        when: { reqProperty: path, equals: "/api/submissions" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-my-edge-function

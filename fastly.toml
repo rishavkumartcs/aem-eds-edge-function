@@ -13,6 +13,9 @@ service_id = ""
   post_init = "npm install"
 
 [local_server]
+  [local_server.kv_stores]
+    kv_default = []
+
   [local_server.backends]
     [local_server.backends.open-meteo]
       url = "https://api.open-meteo.com"
