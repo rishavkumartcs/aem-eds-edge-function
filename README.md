@@ -62,7 +62,7 @@ kind: "EdgeFunctions"
 version: "1"
 data:
   functions:
-    - name: my-edge-function
+    - name: form-edge-function
   # Uncomment to enable secrets
   # secrets:
   #   - key: API_TOKEN
@@ -101,12 +101,12 @@ data:
         when: { reqProperty: path, equals: "/weather" }
         action:
           type: selectAemOrigin
-          originName: edgefunction-my-edge-function
+          originName: edgefunction-form-edge-function
       - name: route-hello-world-to-edge-function
         when: { reqProperty: path, equals: "/hello-world" }
         action:
           type: selectAemOrigin
-          originName: edgefunction-my-edge-function
+          originName: edgefunction-form-edge-function
 ```
 
 > **Caching:** These routes intentionally do **not** set `skipCache: true`. `skipCache` forces every request through uncached traversal, so for cases like these it is usually better to keep caching enabled and vary the cache key when a response depends on the request. `/hello-world` is static and cached directly; `/weather` is made cacheable by keying the CDN cache on the client IP (the request transformation above) so each client is served a cached response for the duration of its `Cache-Control: max-age`. See [Caching](#caching).
